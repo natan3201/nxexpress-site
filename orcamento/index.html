@@ -45,6 +45,17 @@ input[type=text]:focus{outline:3px solid color-mix(in srgb,var(--org) 45%,transp
 .lista li small{color:var(--mute);font-size:13px;flex:none}
 .lista li[aria-selected=true],.lista li:hover{background:light-dark(#fff1e5,#2a1a0c)}
 .lista li.fora{cursor:default;color:var(--mute);font-size:14px;background:none}
+.qtd{display:flex;gap:8px;align-items:stretch;max-width:220px}
+.qtd button{flex:none;width:52px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:700 22px/1 Inter,sans-serif;cursor:pointer}
+.qtd button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.qtd input{width:100%;text-align:center;font:600 18px Inter,sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:12px;min-height:48px;-moz-appearance:textfield}
+.qtd input::-webkit-inner-spin-button,.qtd input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.preco{margin-top:18px;border-radius:16px;padding:16px 18px;background:var(--blue);color:#fff;display:grid;gap:2px}
+.preco[hidden]{display:none}
+.preco span{font-size:14px;color:#d6e3ff}
+.preco strong{font:800 30px/1.1 Sora,Inter,sans-serif}
+.preco small{font-size:13.5px;color:#d6e3ff}
+.preco.consulta strong{font-size:22px}
 .area{font-size:13px;color:var(--mute);margin:8px 0 0}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .foto{margin-top:6px;border:2px dashed var(--org);border-radius:16px;background:light-dark(#fff4ea,#2a1a0c);padding:16px;text-align:center}
@@ -101,6 +112,19 @@ footer{text-align:center;padding:8px 16px 32px;font-size:13px;color:var(--mute)}
     </div>
     <p class="area">Atendemos todas as cidades num raio de até 340 km de Araguaína, até Palmas (TO, MA, PA e PI).</p>
 
+    <label for="qtd">Quantidade de caixas</label>
+    <div class="qtd">
+      <button type="button" id="menos" aria-label="Diminuir quantidade">−</button>
+      <input type="number" id="qtd" inputmode="numeric" min="1" max="99" value="1">
+      <button type="button" id="mais" aria-label="Aumentar quantidade">+</button>
+    </div>
+
+    <div class="preco" id="preco" aria-live="polite" hidden>
+      <span id="preco-rot">Valor do frete</span>
+      <strong id="preco-val"></strong>
+      <small id="preco-det"></small>
+    </div>
+
     <label id="foto-lbl">Foto do item</label>
     <div class="foto" id="foto" aria-labelledby="foto-lbl">
       <div class="pick">
@@ -144,7 +168,9 @@ footer{text-align:center;padding:8px 16px 32px;font-size:13px;color:var(--mute)}
 {
   const FONE = '5563992448645';
   const MAX = 20 * 1024 * 1024;
-  const cidades = ["Araguaína – TO", "Carmolândia – TO", "Aragominas – TO", "Muricilândia – TO", "Wanderlândia – TO", "Piraquê – TO", "Babaçulândia – TO", "Nova Olinda – TO", "Santa Fé do Araguaia – TO", "Darcinópolis – TO", "Bandeirantes do Tocantins – TO", "Palmeirante – TO", "Filadélfia – TO", "Barra do Ouro – TO", "Araguanã – TO", "Carolina – MA", "Riachinho – TO", "Ananás – TO", "Xambioá – TO", "Angico – TO", "Palmeiras do Tocantins – TO", "São Geraldo do Araguaia – PA", "Colinas do Tocantins – TO", "Santa Terezinha do Tocantins – TO", "Bernardo Sayão – TO", "Aguiarnópolis – TO", "Arapoema – TO", "Nazaré – TO", "Estreito – MA", "Piçarra – PA", "Goiatins – TO", "Luzinópolis – TO", "Cachoeirinha – TO", "Tocantinópolis – TO", "Porto Franco – MA", "Itapiratins – TO", "Pau D'Arco – TO", "São Bento do Tocantins – TO", "Tupiratins – TO", "Brasilândia do Tocantins – TO", "Juarina – TO", "Itacajá – TO", "Campestre do Maranhão – MA", "São João do Paraíso – MA", "Presidente Kennedy – TO", "Maurilândia do Tocantins – TO", "Itaporã do Tocantins – TO", "Palestina do Pará – PA", "Sapucaia – PA", "Conceição do Araguaia – PA", "Couto Magalhães – TO", "Ribamar Fiquene – MA", "Brejo Grande do Araguaia – PA", "Feira Nova do Maranhão – MA", "Floresta do Araguaia – PA", "Lajeado Novo – MA", "Araguatins – TO", "Campos Lindos – TO", "Pequizeiro – TO", "Riachão – MA", "Eldorado do Carajás – PA", "Itaguatins – TO", "Colméia – TO", "Axixá do Tocantins – TO", "Governador Edison Lobão – MA", "Santa Maria do Tocantins – TO", "Guaraí – TO", "Sítio Novo do Tocantins – TO", "São Pedro dos Crentes – MA", "Xinguara – PA", "Goianorte – TO", "São Domingos do Araguaia – PA", "São Miguel do Tocantins – TO", "Augustinópolis – TO", "Bom Jesus do Tocantins – TO", "Curionópolis – PA", "Montes Altos – MA", "Pedro Afonso – TO", "Tupirama – TO", "Canaã dos Carajás – PA", "Recursolândia – TO", "Davinópolis – MA", "Imperatriz – MA", "Rio Maria – PA", "Praia Norte – TO", "Esperantina – TO", "Sampaio – TO", "Buriti do Tocantins – TO", "Carrasco Bonito – TO", "Fortaleza do Tabocão – TO", "João Lisboa – MA", "São João do Araguaia – PA", "Nova Colinas – MA", "São Sebastião do Tocantins – TO", "Centenário – TO", "Senador La Rocque – MA", "Buritirana – MA", "Sítio Novo – MA", "Redenção – PA", "Vila Nova dos Martírios – MA", "Fortaleza dos Nogueiras – MA", "Marabá – PA", "Parauapebas – PA", "Cidelândia – MA", "Araguacema – TO", "São Pedro da Água Branca – MA", "Formosa da Serra Negra – MA", "Amarante do Maranhão – MA", "Balsas – MA", "Bannach – PA", "Rio Sono – TO", "Rio dos Bois – TO", "Bom Jesus do Tocantins – PA", "São Francisco do Brejão – MA", "Dois Irmãos do Tocantins – TO", "Santa Maria das Barreiras – PA", "Abel Figueiredo – PA", "Água Azul do Norte – PA", "Itupiranga – PA", "Açailândia – MA", "Miranorte – TO", "Tocantínia – TO", "Miracema do Tocantins – TO", "Rondon do Pará – PA", "Nova Ipixuna – PA", "Grajaú – MA", "Lajeado – TO", "Abreulândia – TO", "Cumaru do Norte – PA", "Barrolândia – TO", "Caseara – TO", "São Raimundo das Mangabeiras – MA", "Tasso Fragoso – MA", "Aparecida do Rio Negro – TO", "Divinópolis do Tocantins – TO", "Itinga do Maranhão – MA", "Novo Acordo – TO", "Lizarda – TO", "Sambaíba – MA", "Jacundá – PA", "Ourilândia do Norte – PA", "Monte Santo do Tocantins – TO", "Alto Parnaíba – MA", "Ribeiro Gonçalves – PI", "Marianópolis do Tocantins – TO", "Tucumã – PA", "Santa Filomena – PI", "Dom Eliseu – PA", "Santana do Araguaia – PA", "Bom Jesus das Selvas – MA", "Baixa Grande do Ribeiro – PI", "Loreto – MA", "Palmas – TO", "Paraíso do Tocantins – TO", "Chapada de Areia – TO"];
+  const dados = [["Araguaína – TO", 0], ["Carmolândia – TO", 28], ["Aragominas – TO", 36], ["Muricilândia – TO", 45], ["Wanderlândia – TO", 46], ["Piraquê – TO", 48], ["Babaçulândia – TO", 49], ["Nova Olinda – TO", 55], ["Santa Fé do Araguaia – TO", 57], ["Darcinópolis – TO", 72], ["Bandeirantes do Tocantins – TO", 75], ["Palmeirante – TO", 79], ["Filadélfia – TO", 80], ["Barra do Ouro – TO", 81], ["Araguanã – TO", 83], ["Carolina – MA", 83], ["Riachinho – TO", 84], ["Ananás – TO", 93], ["Xambioá – TO", 94], ["Angico – TO", 97], ["Palmeiras do Tocantins – TO", 97], ["São Geraldo do Araguaia – PA", 97], ["Colinas do Tocantins – TO", 101], ["Santa Terezinha do Tocantins – TO", 102], ["Bernardo Sayão – TO", 107], ["Aguiarnópolis – TO", 108], ["Arapoema – TO", 108], ["Nazaré – TO", 109], ["Estreito – MA", 110], ["Piçarra – PA", 112], ["Goiatins – TO", 113], ["Luzinópolis – TO", 119], ["Cachoeirinha – TO", 124], ["Tocantinópolis – TO", 129], ["Porto Franco – MA", 130], ["Itapiratins – TO", 132], ["Pau D'Arco – TO", 134], ["São Bento do Tocantins – TO", 134], ["Tupiratins – TO", 134], ["Brasilândia do Tocantins – TO", 137], ["Juarina – TO", 140], ["Itacajá – TO", 142], ["Campestre do Maranhão – MA", 147], ["São João do Paraíso – MA", 151], ["Presidente Kennedy – TO", 154], ["Maurilândia do Tocantins – TO", 158], ["Itaporã do Tocantins – TO", 162], ["Palestina do Pará – PA", 162], ["Sapucaia – PA", 166], ["Conceição do Araguaia – PA", 167], ["Couto Magalhães – TO", 167], ["Ribamar Fiquene – MA", 167], ["Brejo Grande do Araguaia – PA", 168], ["Feira Nova do Maranhão – MA", 170], ["Floresta do Araguaia – PA", 171], ["Lajeado Novo – MA", 171], ["Araguatins – TO", 172], ["Campos Lindos – TO", 172], ["Pequizeiro – TO", 175], ["Riachão – MA", 175], ["Eldorado do Carajás – PA", 176], ["Itaguatins – TO", 177], ["Colméia – TO", 181], ["Axixá do Tocantins – TO", 182], ["Governador Edison Lobão – MA", 185], ["Santa Maria do Tocantins – TO", 185], ["Guaraí – TO", 186], ["Sítio Novo do Tocantins – TO", 188], ["São Pedro dos Crentes – MA", 189], ["Xinguara – PA", 192], ["Goianorte – TO", 193], ["São Domingos do Araguaia – PA", 193], ["São Miguel do Tocantins – TO", 194], ["Augustinópolis – TO", 195], ["Bom Jesus do Tocantins – TO", 197], ["Curionópolis – PA", 197], ["Montes Altos – MA", 197], ["Pedro Afonso – TO", 198], ["Tupirama – TO", 198], ["Canaã dos Carajás – PA", 200], ["Recursolândia – TO", 200], ["Davinópolis – MA", 202], ["Imperatriz – MA", 203], ["Rio Maria – PA", 203], ["Praia Norte – TO", 205], ["Esperantina – TO", 206], ["Sampaio – TO", 208], ["Buriti do Tocantins – TO", 209], ["Carrasco Bonito – TO", 210], ["Fortaleza do Tabocão – TO", 210], ["João Lisboa – MA", 214], ["São João do Araguaia – PA", 214], ["Nova Colinas – MA", 215], ["São Sebastião do Tocantins – TO", 215], ["Centenário – TO", 219], ["Senador La Rocque – MA", 219], ["Buritirana – MA", 221], ["Sítio Novo – MA", 221], ["Redenção – PA", 222], ["Vila Nova dos Martírios – MA", 223], ["Fortaleza dos Nogueiras – MA", 225], ["Marabá – PA", 226], ["Parauapebas – PA", 226], ["Cidelândia – MA", 229], ["Araguacema – TO", 233], ["São Pedro da Água Branca – MA", 236], ["Formosa da Serra Negra – MA", 237], ["Amarante do Maranhão – MA", 242], ["Balsas – MA", 242], ["Bannach – PA", 242], ["Rio Sono – TO", 242], ["Rio dos Bois – TO", 242], ["Bom Jesus do Tocantins – PA", 243], ["São Francisco do Brejão – MA", 247], ["Dois Irmãos do Tocantins – TO", 248], ["Santa Maria das Barreiras – PA", 249], ["Abel Figueiredo – PA", 250], ["Água Azul do Norte – PA", 255], ["Itupiranga – PA", 261], ["Açailândia – MA", 262], ["Miranorte – TO", 263], ["Tocantínia – TO", 264], ["Miracema do Tocantins – TO", 265], ["Rondon do Pará – PA", 269], ["Nova Ipixuna – PA", 271], ["Grajaú – MA", 274], ["Lajeado – TO", 285], ["Abreulândia – TO", 289], ["Cumaru do Norte – PA", 291], ["Barrolândia – TO", 299], ["Caseara – TO", 301], ["São Raimundo das Mangabeiras – MA", 301], ["Tasso Fragoso – MA", 305], ["Aparecida do Rio Negro – TO", 307], ["Divinópolis do Tocantins – TO", 311], ["Itinga do Maranhão – MA", 314], ["Novo Acordo – TO", 314], ["Lizarda – TO", 315], ["Sambaíba – MA", 315], ["Jacundá – PA", 322], ["Ourilândia do Norte – PA", 322], ["Monte Santo do Tocantins – TO", 325], ["Alto Parnaíba – MA", 328], ["Ribeiro Gonçalves – PI", 329], ["Marianópolis do Tocantins – TO", 330], ["Tucumã – PA", 330], ["Santa Filomena – PI", 331], ["Dom Eliseu – PA", 335], ["Santana do Araguaia – PA", 335], ["Bom Jesus das Selvas – MA", 336], ["Baixa Grande do Ribeiro – PI", 337], ["Loreto – MA", 338], ["Palmas – TO", 339], ["Paraíso do Tocantins – TO", 340], ["Chapada de Areia – TO", 344]];
+  const cidades = dados.map(d => d[0]);
+  const KM = new Map(dados);
   const $ = id => document.getElementById(id);
   const norm = v => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   const idx = cidades.map(c => ({ c, n: norm(c.split(' – ')[0]), uf: c.slice(-2) }));
@@ -171,7 +197,7 @@ footer{text-align:center;padding:8px 16px 32px;font-size:13px;color:var(--mute)}
       [...ul.children].forEach((li, k) => li.setAttribute('aria-selected', k === i ? 'true' : 'false'));
       if (i >= 0 && ul.children[i]) { inp.setAttribute('aria-activedescendant', ul.children[i].id); ul.children[i].scrollIntoView({ block: 'nearest' }); }
     };
-    const escolhe = c => { inp.value = c; fecha(); erro(id, ''); $('wa').href = waLink(); };
+    const escolhe = c => { inp.value = c; fecha(); erro(id, ''); $('wa').href = waLink(); mostraPreco(); };
     const abre = () => {
       itens = busca(inp.value);
       ul.textContent = '';
@@ -208,6 +234,7 @@ footer{text-align:center;padding:8px 16px 32px;font-size:13px;color:var(--mute)}
         if (r.length === 1) inp.value = r[0];
       }
       $('wa').href = waLink();
+      mostraPreco();
     });
     inp.addEventListener('keydown', e => {
       if (ul.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { abre(); }
@@ -226,8 +253,36 @@ footer{text-align:center;padding:8px 16px 32px;font-size:13px;color:var(--mute)}
   function texto(comFoto) {
     return ['Olá, NX Express! Quero um orçamento de frete.', '',
       '📍 Coleta: ' + clean($('coleta').value).slice(0, 60),
-      '🏁 Entrega: ' + clean($('entrega').value).slice(0, 60), '',
+      '🏁 Entrega: ' + clean($('entrega').value).slice(0, 60),
+      '📦 Caixas: ' + qtd(),
+      '💰 Valor: ' + ((r => r && r.valor !== null ? real(r.valor) : 'a combinar')(calcula())), '',
       comFoto ? '📷 Foto do item em anexo.' : '📷 Vou enviar a foto do item logo abaixo.'].join('\n');
+  }
+  const ARA = 'Araguaína – TO';
+  const real = v => 'R$ ' + v.toFixed(2).replace('.', ',');
+  const qtd = () => { const n = parseInt($('qtd').value, 10); return Number.isFinite(n) ? Math.min(99, Math.max(1, n)) : 1; };
+  function calcula() {
+    const c = acha($('coleta').value), e = acha($('entrega').value);
+    if (!c || !e) return null;
+    const q = qtd();
+    let base = null;
+    if (c === ARA && e === ARA) base = 15;
+    else if (c === ARA || e === ARA) { const km = KM.get(c === ARA ? e : c); if (km <= 100) base = 35; }
+    return { q, valor: base === null ? null : base + 5 * (q - 1) };
+  }
+  function mostraPreco() {
+    const r = calcula(), box = $('preco');
+    if (!r) { box.hidden = true; return; }
+    box.hidden = false;
+    box.classList.toggle('consulta', r.valor === null);
+    const cx = r.q + (r.q === 1 ? ' caixa' : ' caixas');
+    if (r.valor === null) {
+      $('preco-val').textContent = 'Valor a combinar';
+      $('preco-det').textContent = cx + ' · Rota acima de 100 km de Araguaína: a gente te passa o valor no WhatsApp.';
+    } else {
+      $('preco-val').textContent = real(r.valor);
+      $('preco-det').textContent = cx + (r.q > 1 ? ' · 1ª caixa ' + real(r.valor - 5 * (r.q - 1)) + ' + ' + real(5) + ' por caixa extra' : '');
+    }
   }
   const waLink = () => 'https://wa.me/' + FONE + '?text=' + encodeURIComponent(texto(false));
 
@@ -277,7 +332,13 @@ footer{text-align:center;padding:8px 16px 32px;font-size:13px;color:var(--mute)}
   }
 
   for (const id of ['coleta', 'entrega']) autocompleta(id);
+  const muda = d => { $('qtd').value = Math.min(99, Math.max(1, qtd() + d)); mostraPreco(); $('wa').href = waLink(); };
+  $('menos').addEventListener('click', () => muda(-1));
+  $('mais').addEventListener('click', () => muda(1));
+  $('qtd').addEventListener('input', () => { mostraPreco(); $('wa').href = waLink(); });
+  $('qtd').addEventListener('blur', () => { $('qtd').value = qtd(); });
   $('wa').href = waLink();
+  mostraPreco();
 
   $('f').addEventListener('submit', async e => {
     e.preventDefault();
