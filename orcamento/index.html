@@ -39,6 +39,13 @@ input[type=text]:focus{outline:3px solid color-mix(in srgb,var(--org) 45%,transp
 .msg{color:var(--err);font-size:13px;margin-top:4px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
 @media(max-width:480px){.row{grid-template-columns:minmax(0,1fr)}}
+.ac{position:relative}
+.lista{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);margin:0;padding:6px;list-style:none;background:var(--card);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 14px 30px -12px rgba(7,42,102,.45);max-height:288px;overflow-y:auto}
+.lista li{padding:11px 12px;border-radius:8px;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lista li small{color:var(--mute);font-size:13px;flex:none}
+.lista li[aria-selected=true],.lista li:hover{background:light-dark(#fff1e5,#2a1a0c)}
+.lista li.fora{cursor:default;color:var(--mute);font-size:14px;background:none}
+.area{font-size:13px;color:var(--mute);margin:8px 0 0}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .foto{margin-top:6px;border:2px dashed var(--org);border-radius:16px;background:light-dark(#fff4ea,#2a1a0c);padding:16px;text-align:center}
 .cam{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:14px;background:var(--blue);color:#fff;font:700 16px/1 Sora,Inter,sans-serif;cursor:pointer}
@@ -83,16 +90,16 @@ footer{text-align:center;padding:8px 16px 32px;font-size:13px;color:var(--mute)}
     <div class="row">
       <div>
         <label for="coleta">Cidade da coleta</label>
-        <input type="text" id="coleta" list="cidades" maxlength="60" value="Araguaína – TO" autocomplete="off">
+        <div class="ac"><input type="text" id="coleta" maxlength="60" value="Araguaína – TO" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="coleta-lista" placeholder="Digite a cidade"><ul class="lista" id="coleta-lista" role="listbox" hidden></ul></div>
         <div class="msg" id="coleta-msg" aria-live="polite"></div>
       </div>
       <div>
         <label for="entrega">Cidade da entrega</label>
-        <input type="text" id="entrega" list="cidades" maxlength="60" placeholder="Ex.: Colinas do Tocantins" autocomplete="off">
+        <div class="ac"><input type="text" id="entrega" maxlength="60" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="entrega-lista" placeholder="Digite a cidade"><ul class="lista" id="entrega-lista" role="listbox" hidden></ul></div>
         <div class="msg" id="entrega-msg" aria-live="polite"></div>
       </div>
     </div>
-    <datalist id="cidades"></datalist>
+    <p class="area">Atendemos todas as cidades num raio de até 340 km de Araguaína, até Palmas (TO, MA, PA e PI).</p>
 
     <label id="foto-lbl">Foto do item</label>
     <div class="foto" id="foto" aria-labelledby="foto-lbl">
@@ -137,10 +144,80 @@ footer{text-align:center;padding:8px 16px 32px;font-size:13px;color:var(--mute)}
 {
   const FONE = '5563992448645';
   const MAX = 20 * 1024 * 1024;
-  const cidades = ['Araguaína – TO','Colinas do Tocantins – TO','Palmas – TO','Guaraí – TO','Wanderlândia – TO','Babaçulândia – TO','Nova Olinda – TO','Aragominas – TO','Muricilândia – TO','Santa Fé do Araguaia – TO','Carmolândia – TO','Filadélfia – TO','Darcinópolis – TO','Xambioá – TO','Tocantinópolis – TO','Augustinópolis – TO','Araguatins – TO','Paraíso do Tocantins – TO','Miranorte – TO','Imperatriz – MA','Marabá – PA'];
+  const cidades = ["Araguaína – TO", "Carmolândia – TO", "Aragominas – TO", "Muricilândia – TO", "Wanderlândia – TO", "Piraquê – TO", "Babaçulândia – TO", "Nova Olinda – TO", "Santa Fé do Araguaia – TO", "Darcinópolis – TO", "Bandeirantes do Tocantins – TO", "Palmeirante – TO", "Filadélfia – TO", "Barra do Ouro – TO", "Araguanã – TO", "Carolina – MA", "Riachinho – TO", "Ananás – TO", "Xambioá – TO", "Angico – TO", "Palmeiras do Tocantins – TO", "São Geraldo do Araguaia – PA", "Colinas do Tocantins – TO", "Santa Terezinha do Tocantins – TO", "Bernardo Sayão – TO", "Aguiarnópolis – TO", "Arapoema – TO", "Nazaré – TO", "Estreito – MA", "Piçarra – PA", "Goiatins – TO", "Luzinópolis – TO", "Cachoeirinha – TO", "Tocantinópolis – TO", "Porto Franco – MA", "Itapiratins – TO", "Pau D'Arco – TO", "São Bento do Tocantins – TO", "Tupiratins – TO", "Brasilândia do Tocantins – TO", "Juarina – TO", "Itacajá – TO", "Campestre do Maranhão – MA", "São João do Paraíso – MA", "Presidente Kennedy – TO", "Maurilândia do Tocantins – TO", "Itaporã do Tocantins – TO", "Palestina do Pará – PA", "Sapucaia – PA", "Conceição do Araguaia – PA", "Couto Magalhães – TO", "Ribamar Fiquene – MA", "Brejo Grande do Araguaia – PA", "Feira Nova do Maranhão – MA", "Floresta do Araguaia – PA", "Lajeado Novo – MA", "Araguatins – TO", "Campos Lindos – TO", "Pequizeiro – TO", "Riachão – MA", "Eldorado do Carajás – PA", "Itaguatins – TO", "Colméia – TO", "Axixá do Tocantins – TO", "Governador Edison Lobão – MA", "Santa Maria do Tocantins – TO", "Guaraí – TO", "Sítio Novo do Tocantins – TO", "São Pedro dos Crentes – MA", "Xinguara – PA", "Goianorte – TO", "São Domingos do Araguaia – PA", "São Miguel do Tocantins – TO", "Augustinópolis – TO", "Bom Jesus do Tocantins – TO", "Curionópolis – PA", "Montes Altos – MA", "Pedro Afonso – TO", "Tupirama – TO", "Canaã dos Carajás – PA", "Recursolândia – TO", "Davinópolis – MA", "Imperatriz – MA", "Rio Maria – PA", "Praia Norte – TO", "Esperantina – TO", "Sampaio – TO", "Buriti do Tocantins – TO", "Carrasco Bonito – TO", "Fortaleza do Tabocão – TO", "João Lisboa – MA", "São João do Araguaia – PA", "Nova Colinas – MA", "São Sebastião do Tocantins – TO", "Centenário – TO", "Senador La Rocque – MA", "Buritirana – MA", "Sítio Novo – MA", "Redenção – PA", "Vila Nova dos Martírios – MA", "Fortaleza dos Nogueiras – MA", "Marabá – PA", "Parauapebas – PA", "Cidelândia – MA", "Araguacema – TO", "São Pedro da Água Branca – MA", "Formosa da Serra Negra – MA", "Amarante do Maranhão – MA", "Balsas – MA", "Bannach – PA", "Rio Sono – TO", "Rio dos Bois – TO", "Bom Jesus do Tocantins – PA", "São Francisco do Brejão – MA", "Dois Irmãos do Tocantins – TO", "Santa Maria das Barreiras – PA", "Abel Figueiredo – PA", "Água Azul do Norte – PA", "Itupiranga – PA", "Açailândia – MA", "Miranorte – TO", "Tocantínia – TO", "Miracema do Tocantins – TO", "Rondon do Pará – PA", "Nova Ipixuna – PA", "Grajaú – MA", "Lajeado – TO", "Abreulândia – TO", "Cumaru do Norte – PA", "Barrolândia – TO", "Caseara – TO", "São Raimundo das Mangabeiras – MA", "Tasso Fragoso – MA", "Aparecida do Rio Negro – TO", "Divinópolis do Tocantins – TO", "Itinga do Maranhão – MA", "Novo Acordo – TO", "Lizarda – TO", "Sambaíba – MA", "Jacundá – PA", "Ourilândia do Norte – PA", "Monte Santo do Tocantins – TO", "Alto Parnaíba – MA", "Ribeiro Gonçalves – PI", "Marianópolis do Tocantins – TO", "Tucumã – PA", "Santa Filomena – PI", "Dom Eliseu – PA", "Santana do Araguaia – PA", "Bom Jesus das Selvas – MA", "Baixa Grande do Ribeiro – PI", "Loreto – MA", "Palmas – TO", "Paraíso do Tocantins – TO", "Chapada de Areia – TO"];
   const $ = id => document.getElementById(id);
-  const dl = $('cidades');
-  for (const c of cidades) { const o = document.createElement('option'); o.value = c; dl.appendChild(o); }
+  const norm = v => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const idx = cidades.map(c => ({ c, n: norm(c.split(' – ')[0]), uf: c.slice(-2) }));
+  const porNome = new Map(idx.map(o => [norm(o.c), o.c]));
+  const acha = v => porNome.get(norm(v)) || null;
+
+  function busca(q) {
+    const n = norm(q);
+    if (!n) return idx.slice(0, 8).map(o => o.c);
+    const comeco = [], meio = [];
+    for (const o of idx) {
+      if (o.n.startsWith(n) || o.n.split(' ').some(w => w.startsWith(n))) comeco.push(o.c);
+      else if (o.n.includes(n)) meio.push(o.c);
+    }
+    return comeco.concat(meio).slice(0, 8);
+  }
+
+  function autocompleta(id) {
+    const inp = $(id), ul = $(id + '-lista');
+    let itens = [], ativo = -1;
+    const fecha = () => { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); ativo = -1; };
+    const marca = i => {
+      ativo = i;
+      [...ul.children].forEach((li, k) => li.setAttribute('aria-selected', k === i ? 'true' : 'false'));
+      if (i >= 0 && ul.children[i]) { inp.setAttribute('aria-activedescendant', ul.children[i].id); ul.children[i].scrollIntoView({ block: 'nearest' }); }
+    };
+    const escolhe = c => { inp.value = c; fecha(); erro(id, ''); $('wa').href = waLink(); };
+    const abre = () => {
+      itens = busca(inp.value);
+      ul.textContent = '';
+      if (!itens.length) {
+        const li = document.createElement('li');
+        li.className = 'fora';
+        li.textContent = 'Cidade fora da nossa área de atendimento.';
+        ul.appendChild(li);
+      }
+      itens.forEach((c, k) => {
+        const li = document.createElement('li');
+        li.id = id + '-op' + k;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', 'false');
+        const nome = document.createElement('span'); nome.textContent = c.slice(0, -5);
+        const uf = document.createElement('small'); uf.textContent = c.slice(-2);
+        li.append(nome, uf);
+        li.addEventListener('mousedown', e => e.preventDefault());
+        li.addEventListener('click', () => escolhe(c));
+        ul.appendChild(li);
+      });
+      ul.hidden = false;
+      inp.setAttribute('aria-expanded', 'true');
+      ativo = -1;
+    };
+    inp.addEventListener('focus', () => { if (!acha(inp.value)) abre(); });
+    inp.addEventListener('input', abre);
+    inp.addEventListener('blur', () => {
+      fecha();
+      const c = acha(inp.value);
+      if (c) inp.value = c;
+      else if (clean(inp.value)) {
+        const r = busca(inp.value);
+        if (r.length === 1) inp.value = r[0];
+      }
+      $('wa').href = waLink();
+    });
+    inp.addEventListener('keydown', e => {
+      if (ul.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { abre(); }
+      if (!itens.length) { if (e.key === 'Escape') fecha(); return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); marca((ativo + 1) % itens.length); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); marca((ativo - 1 + itens.length) % itens.length); }
+      else if (e.key === 'Enter' && !ul.hidden) { e.preventDefault(); escolhe(itens[ativo >= 0 ? ativo : 0]); }
+      else if (e.key === 'Escape') fecha();
+    });
+  }
 
   let foto = null, url = null;
   const clean = v => v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -181,8 +258,10 @@ footer{text-align:center;padding:8px 16px 32px;font-size:13px;color:var(--mute)}
   function valida() {
     let primeiro = null;
     for (const id of ['coleta', 'entrega']) {
-      const ok = clean($(id).value).length >= 2;
-      erro(id, ok ? '' : 'Informe a cidade.');
+      const v = clean($(id).value), c = acha(v);
+      if (c) $(id).value = c;
+      erro(id, c ? '' : v ? 'Escolha uma cidade da lista. Se a sua não aparece, ela está fora da nossa área: chame no WhatsApp (63) 99244-8645.' : 'Informe a cidade.');
+      const ok = !!c;
       if (!ok && !primeiro) primeiro = $(id);
     }
     if (!foto) { erro('foto', 'Tire a foto do item.'); if (!primeiro) primeiro = $('cam'); }
@@ -197,7 +276,8 @@ footer{text-align:center;padding:8px 16px 32px;font-size:13px;color:var(--mute)}
     $('wa').focus();
   }
 
-  for (const id of ['coleta', 'entrega']) $(id).addEventListener('input', () => { if (clean($(id).value).length >= 2) erro(id, ''); $('wa').href = waLink(); });
+  for (const id of ['coleta', 'entrega']) autocompleta(id);
+  $('wa').href = waLink();
 
   $('f').addEventListener('submit', async e => {
     e.preventDefault();
